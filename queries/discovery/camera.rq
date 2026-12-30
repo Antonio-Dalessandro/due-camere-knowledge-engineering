@@ -1,0 +1,7 @@
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+SELECT DISTINCT ?person ?mandate ?deputy ?name ?surname ?start ?end WHERE {
+ ?person a foaf:Person; ocd:rif_mandatoCamera ?mandate.
+ ?deputy a ocd:deputato; ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_18>; ocd:rif_mandatoCamera ?mandate; foaf:firstName ?name; foaf:surname ?surname.
+ OPTIONAL {?mandate ocd:startDate ?start} OPTIONAL {?mandate ocd:endDate ?end}
+} ORDER BY ?person ?mandate LIMIT 10

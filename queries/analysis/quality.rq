@@ -1,0 +1,6 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+# Persone attive e collegamenti Wikidata verificati; un risultato per ramo.
+SELECT ?chamber (COUNT(DISTINCT ?person) AS ?total) (COUNT(DISTINCT ?matched) AS ?linked) WHERE {
+ ?mandate a ke:Mandate; ke:hasPerson ?person; ke:inChamber ?chamber; ke:activeAtSnapshot true.
+ OPTIONAL {?person ke:wikidataResource ?qid. BIND(?person AS ?matched)}
+} GROUP BY ?chamber ORDER BY ?chamber

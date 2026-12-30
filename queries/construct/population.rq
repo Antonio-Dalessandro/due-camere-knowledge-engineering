@@ -1,0 +1,7 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+# IRI deterministico per data, ramo e snapshot, senza valori inventati.
+CONSTRUCT { ?observation a ke:Observation; ke:indicator "active-persons"; ke:inChamber ?chamber; ke:referenceDate ?date; ke:numerator ?n; ke:denominator ?n; ke:total ?n; ke:missing 0 . }
+WHERE { { SELECT ?chamber (COUNT(DISTINCT ?person) AS ?n) WHERE {
+ ?mandate a ke:Mandate; ke:hasPerson ?person; ke:inChamber ?chamber; ke:activeAtSnapshot true.
+ } GROUP BY ?chamber } BIND(IRI(CONCAT("https://example.org/due-camere/observation/", SHA256(CONCAT(STR(?chamber), STR(?date), STR(?snapshot))))) AS ?observation) }

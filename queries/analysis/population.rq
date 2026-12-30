@@ -1,0 +1,5 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+# Persone distinte attive nella fotografia materializzata.
+SELECT ?chamber (COUNT(DISTINCT ?person) AS ?total) WHERE {
+ ?mandate a ke:Mandate; ke:hasPerson ?person; ke:inChamber ?chamber; ke:activeAtSnapshot true.
+} GROUP BY ?chamber ORDER BY ?chamber

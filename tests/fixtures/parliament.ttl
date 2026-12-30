@@ -1,0 +1,31 @@
+@prefix ke: <https://example.org/due-camere/ontology/> .
+@prefix ex: <https://example.org/due-camere/fixture/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+# Dati interamente inventati per test e dimostrazione, non provenienti dagli endpoint.
+ex:camera a ke:Chamber ; rdfs:label "Camera"@it .
+ex:senato a ke:Chamber ; rdfs:label "Senato"@it .
+ex:leg18 a ke:Legislature ; rdfs:label "XVIII (fixture)"@it .
+ex:gruppoA a ke:ParliamentaryGroup ; rdfs:label "Gruppo A (inventato)"@it ; ke:inChamber ex:camera .
+ex:gruppoB a ke:ParliamentaryGroup ; rdfs:label "Gruppo B (inventato)"@it ; ke:inChamber ex:senato .
+ex:p1 a ke:Person ; foaf:name "Ada Rossi" ; ke:birthDate "1987-02-28"^^xsd:date ; ke:gender "F" ; ke:birthCategory "Italia" ; ke:euCategory "Italia (UE)" ; ke:macroarea "Centro" ; ke:profession ex:prof1, ex:prof2 ; ke:degree ex:degree1 ; ke:birthRegion ex:lazio .
+ex:p2 a ke:Person ; foaf:name "Bruno Verdi" ; ke:birthDate "1968-06-05"^^xsd:date ; ke:gender "M" ; ke:birthCategory "Estero" ; ke:euCategory "Extra UE" ; ke:macroarea "Estero" ; ke:profession ex:prof2 .
+ex:p3 a ke:Person ; foaf:name "Carla Blu" ; ke:birthDate "1974-04-04"^^xsd:date ; ke:gender "F" ; ke:birthCategory "Italia" ; ke:euCategory "Italia (UE)" ; ke:macroarea "Sud" ; ke:birthRegion ex:puglia .
+ex:p4 a ke:Person ; foaf:name "Dario Viola" ; ke:gender "M" .
+ex:prof1 rdfs:label "Docente"@it . ex:prof2 rdfs:label "Avvocato"@it . ex:degree1 rdfs:label "Laurea"@it .
+ex:lazio a ke:Region ; rdfs:label "Lazio"@it . ex:puglia a ke:Region ; rdfs:label "Puglia"@it .
+ex:m1 a ke:Mandate ; ke:hasPerson ex:p1 ; ke:inChamber ex:camera ; ke:inLegislature ex:leg18 ; ke:electionRegion ex:lazio ; ke:startDate "2018-03-23"^^xsd:date ; ke:endDate "2022-10-13"^^xsd:date .
+ex:m2 a ke:Mandate ; ke:hasPerson ex:p2 ; ke:inChamber ex:camera ; ke:inLegislature ex:leg18 ; ke:startDate "2019-01-01"^^xsd:date ; ke:endDate "2022-10-13"^^xsd:date .
+ex:m3 a ke:Mandate ; ke:hasPerson ex:p3 ; ke:inChamber ex:senato ; ke:inLegislature ex:leg18 ; ke:electionRegion ex:lazio ; ke:startDate "2018-03-23"^^xsd:date ; ke:endDate "2022-10-13"^^xsd:date .
+ex:m4 a ke:Mandate ; ke:hasPerson ex:p4 ; ke:inChamber ex:senato ; ke:inLegislature ex:leg18 ; ke:startDate "2018-03-23"^^xsd:date .
+ex:ad1 a ke:Membership ; ke:forMandate ex:m1 ; ke:inGroup ex:gruppoA ; ke:startDate "2018-03-23"^^xsd:date ; ke:endDate "2022-10-13"^^xsd:date .
+ex:ad2 a ke:Membership ; ke:forMandate ex:m2 ; ke:inGroup ex:gruppoA ; ke:startDate "2019-01-01"^^xsd:date ; ke:endDate "2022-10-13"^^xsd:date .
+ex:ad3 a ke:Membership ; ke:forMandate ex:m3 ; ke:inGroup ex:gruppoB ; ke:startDate "2018-03-23"^^xsd:date ; ke:endDate "2022-10-13"^^xsd:date .
+ex:bill1 a ke:Bill ; rdfs:label "Provvedimento dimostrativo inventato"@it ; ke:hasReading ex:r1,ex:r2,ex:r3 .
+ex:r1 a ke:Reading ; ke:isReadingOf ex:bill1 ; ke:inChamber ex:camera ; ke:officialIdentifier "C-fixture-1" ; ke:startDate "2020-01-01"^^xsd:date ; ke:endDate "2020-02-01"^^xsd:date ; ke:nextReading ex:r2 ; ke:hasVote ex:v1 .
+ex:r2 a ke:Reading ; ke:isReadingOf ex:bill1 ; ke:inChamber ex:senato ; ke:officialIdentifier "S-fixture-1" ; ke:startDate "2020-02-02"^^xsd:date ; ke:endDate "2020-03-01"^^xsd:date ; ke:nextReading ex:r3 ; ke:hasVote ex:v2 .
+ex:r3 a ke:Reading ; ke:isReadingOf ex:bill1 ; ke:inChamber ex:camera ; ke:officialIdentifier "C-fixture-1-B" ; ke:startDate "2020-03-02"^^xsd:date .
+ex:v1 a ke:Vote ; ke:voteType "finale" ; ke:yesCount 80 ; ke:noCount 15 ; ke:abstainCount 5 ; ke:textVersion "A" .
+ex:v2 a ke:Vote ; ke:voteType "finale" ; ke:yesCount 70 ; ke:noCount 20 ; ke:abstainCount 10 ; ke:textVersion "B" .

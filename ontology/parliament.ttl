@@ -1,0 +1,98 @@
+@prefix ke: <https://example.org/due-camere/ontology/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+ke: a owl:Ontology ; rdfs:label "Due Camere, un Parlamento"@it .
+ke:Person a owl:Class ; rdfs:subClassOf foaf:Person ; rdfs:label "Persona"@it .
+ke:Chamber a owl:Class ; rdfs:label "Ramo del Parlamento"@it .
+ke:Legislature a owl:Class .
+ke:TemporalEntity a owl:Class .
+ke:Mandate a owl:Class ; rdfs:subClassOf ke:TemporalEntity .
+ke:Membership a owl:Class ; rdfs:subClassOf ke:TemporalEntity .
+ke:ParliamentaryGroup a owl:Class .
+ke:PoliticalParty a owl:Class .
+ke:PoliticalClassification a owl:Class .
+ke:Place a owl:Class .
+ke:Region a owl:Class ; rdfs:subClassOf ke:Place .
+ke:Bill a owl:Class .
+ke:Reading a owl:Class ; rdfs:subClassOf ke:TemporalEntity .
+ke:Vote a owl:Class .
+ke:Observation a owl:Class .
+ke:hasPerson a owl:ObjectProperty ; rdfs:domain ke:Mandate ; rdfs:range ke:Person .
+ke:inChamber a owl:ObjectProperty ; rdfs:range ke:Chamber .
+ke:inLegislature a owl:ObjectProperty ; rdfs:range ke:Legislature .
+ke:forMandate a owl:ObjectProperty ; rdfs:domain ke:Membership ; rdfs:range ke:Mandate .
+ke:inGroup a owl:ObjectProperty ; rdfs:domain ke:Membership ; rdfs:range ke:ParliamentaryGroup .
+ke:hasReading a owl:ObjectProperty ; rdfs:domain ke:Bill ; rdfs:range ke:Reading ; owl:inverseOf ke:isReadingOf .
+ke:isReadingOf a owl:ObjectProperty .
+ke:nextReading a owl:ObjectProperty ; rdfs:domain ke:Reading ; rdfs:range ke:Reading .
+ke:hasVote a owl:ObjectProperty ; rdfs:domain ke:Reading ; rdfs:range ke:Vote .
+ke:birthPlace a owl:ObjectProperty ; rdfs:domain ke:Person ; rdfs:range ke:Place .
+ke:inRegion a owl:ObjectProperty ; rdfs:domain ke:Place ; rdfs:range ke:Region .
+ke:startDate a owl:DatatypeProperty ; rdfs:range xsd:date .
+ke:endDate a owl:DatatypeProperty ; rdfs:range xsd:date .
+
+# Proprietà di fotografia: viene ricalcolata e non è una relazione permanente sulla persona.
+ke:activeGroup a owl:ObjectProperty ; rdfs:domain ke:Mandate ; rdfs:range ke:ParliamentaryGroup ; rdfs:comment "Gruppo valido nella sola fotografia configurata, derivato dopo controllo delle adesioni."@it .
+ke:activeAtSnapshot a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+ke:temporalStatus a owl:DatatypeProperty .
+ke:birthDate a owl:DatatypeProperty ; rdfs:domain ke:Person ; rdfs:range xsd:date .
+ke:gender a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:genderSource a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:ageBand a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:birthCategory a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:euCategory a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:macroarea a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:profession a owl:ObjectProperty ; rdfs:domain ke:Person .
+ke:degree a owl:ObjectProperty ; rdfs:domain ke:Person .
+ke:birthRegion a owl:ObjectProperty ; rdfs:domain ke:Person ; rdfs:range ke:Region .
+ke:electionRegion a owl:ObjectProperty ; rdfs:domain ke:Mandate ; rdfs:range ke:Region .
+ke:officialIdentifier a owl:DatatypeProperty ; rdfs:domain ke:Reading .
+ke:referenceDate a owl:DatatypeProperty ; rdfs:range xsd:date .
+ke:durationDays a owl:DatatypeProperty ; rdfs:domain ke:Reading ; rdfs:range xsd:integer .
+
+ke:IdentityLink a owl:Class ; rdfs:label "Verifica di corrispondenza"@it .
+ke:wikidataResource a owl:ObjectProperty ; rdfs:domain ke:Person .
+ke:sourcePerson a owl:ObjectProperty ; rdfs:domain ke:IdentityLink ; rdfs:range ke:Person .
+ke:candidate a owl:ObjectProperty ; rdfs:domain ke:IdentityLink .
+ke:matchCriterion a owl:DatatypeProperty ; rdfs:domain ke:IdentityLink .
+ke:checkedAt a owl:DatatypeProperty ; rdfs:domain ke:IdentityLink ; rdfs:range xsd:dateTime .
+ke:education a owl:ObjectProperty ; rdfs:domain ke:Person .
+
+ke:birthCountry a owl:ObjectProperty ; rdfs:domain ke:Person .
+ke:birthCountrySource a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:birthProvinceSource a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:birthCitySource a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:electionRegionSource a owl:DatatypeProperty ; rdfs:domain ke:Mandate .
+ke:mandateTypeSource a owl:DatatypeProperty ; rdfs:domain ke:Mandate .
+ke:electionStatus a owl:DatatypeProperty ; rdfs:domain ke:Mandate .
+ke:regionMacroarea a owl:DatatypeProperty ; rdfs:domain ke:Region .
+
+ke:labelAtSnapshot a owl:DatatypeProperty ; rdfs:domain ke:ParliamentaryGroup ; rdfs:range xsd:date .
+
+ke:voteDate a owl:DatatypeProperty ; rdfs:domain ke:Vote ; rdfs:range xsd:date .
+ke:voteOutcome a owl:DatatypeProperty ; rdfs:domain ke:Vote .
+
+ke:classifiedGroup a owl:ObjectProperty ; rdfs:domain ke:PoliticalClassification ; rdfs:range ke:ParliamentaryGroup .
+ke:politicalParty a owl:ObjectProperty ; rdfs:domain ke:PoliticalClassification ; rdfs:range ke:PoliticalParty .
+ke:politicalArea a owl:ObjectProperty ; rdfs:domain ke:PoliticalClassification .
+ke:activeArea a owl:ObjectProperty ; rdfs:domain ke:Mandate .
+ke:classificationStatus a owl:DatatypeProperty ; rdfs:domain ke:Mandate .
+
+ke:startType a owl:DatatypeProperty ; rdfs:domain ke:Reading .
+ke:conclusionType a owl:DatatypeProperty ; rdfs:domain ke:Reading .
+ke:cameraActSource a owl:ObjectProperty ; rdfs:comment "Atto della Camera verificato tramite identificativo ufficiale."@it .
+ke:officialVotePage a owl:ObjectProperty ; rdfs:domain ke:Vote ; rdfs:comment "Pagina ufficiale della votazione."@it .
+ke:labelObservedDate a owl:DatatypeProperty ; rdfs:domain ke:ParliamentaryGroup ; rdfs:range xsd:date .
+ke:labelSource a owl:ObjectProperty ; rdfs:domain ke:ParliamentaryGroup .
+ke:geographyMethod a owl:DatatypeProperty ; rdfs:domain ke:Person .
+ke:CameraOfficialState a owl:Class .
+ke:CameraOfficialTransmission a owl:Class .
+ke:cameraRecordedState a owl:ObjectProperty ; rdfs:domain ke:Reading ; rdfs:range ke:CameraOfficialState .
+ke:cameraReportedTransmission a owl:ObjectProperty ; rdfs:domain ke:Reading ; rdfs:range ke:CameraOfficialTransmission .
+ke:cameraSourceStartDate a owl:DatatypeProperty ; rdfs:domain ke:Reading ; rdfs:range xsd:date .
+ke:startDateMismatch a owl:DatatypeProperty ; rdfs:domain ke:Reading ; rdfs:range xsd:boolean .
+ke:eventDate a owl:DatatypeProperty ; rdfs:range xsd:date .
+ke:eventTitle a owl:DatatypeProperty .
+ke:eventOrigin a owl:DatatypeProperty .

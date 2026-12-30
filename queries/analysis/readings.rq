@@ -1,0 +1,5 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+SELECT ?bill ?reading ?chamber ?id ?start ?end ?duration WHERE {
+ ?reading a ke:Reading; ke:isReadingOf ?bill; ke:inChamber ?chamber; ke:officialIdentifier ?id.
+ OPTIONAL { ?reading ke:startDate ?start } OPTIONAL { ?reading ke:endDate ?end } OPTIONAL { ?reading ke:durationDays ?duration }
+} ORDER BY ?bill ?start ?id

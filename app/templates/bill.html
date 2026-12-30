@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="eyebrow">Scheda del provvedimento</p>
+<h1>{{ title }}</h1>
+<p>Il campione degli iter è una ricostruzione retrospettiva e può contenere eventi successivi alla data della fotografia usata per la composizione parlamentare.</p>
+<p>Le letture possono riguardare versioni diverse del testo. Il tipo della data iniziale distingue presentazione e trasmissione quando documentato. La conclusione è calcolata solo dove voto finale e stato di approvazione concordano alla stessa data. Le date mancanti o non confrontabili non producono durate.</p>
+<div class="table-scroll"><table>
+  <thead><tr><th>Ramo</th><th>Identificativo</th><th>Inizio</th><th>Stato rilevato</th><th>Data stato</th><th>Fine</th><th>Giorni</th><th>Votazioni</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td>{{ r.chamber }}</td>
+    <td>{% if r.source %}<a href="{{ r.source }}">{{ r.id }}</a>{% else %}{{ r.id }}{% endif %}{% if r.camera_act_source %}<br><a href="{{ r.camera_act_source }}">Atto Camera verificato</a>{% endif %}</td>
+    <td>{{ r.start }}<br><small>{{ r.start_type }}</small>{% if r.start_mismatch %}<br><small>La Camera riporta {{ r.camera_start }}: le date potrebbero riferirsi a eventi diversi. Durata non calcolata.</small>{% endif %}</td>
+    <td>{{ r.state }}</td><td>{{ r.state_date }}</td><td>{{ r.end }}</td><td>{{ r.duration }}</td>
+    <td>{% for v in r.votes %}{% if v.source %}<a href="{{ v.source }}">{{ v.kind }}</a>{% else %}{{ v.kind }}{% endif %} · {{ v.date }} · versione {{ v.version }} · esito {{ v.outcome }}<br>Favorevoli/contrari/astenuti: {{ v.counts|join('/') }} su {{ v.denominator if v.denominator is not none else 'non calcolabile' }}{% if v.percentages %} ({{ v.percentages|join('% / ') }}%){% endif %}<br>{% else %}Non disponibile{% endfor %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p>Gli stati e le trasmissioni seguenti sono associati all'atto nell'archivio della Camera. Una trasmissione può essere associata a più versioni: il collegamento non stabilisce da solo la successione delle letture.</p>
+{% for r in rows %}{% if r.camera_states or r.camera_transmissions %}
+<details><summary>Archivio Camera: {{ r.id }}</summary>
+  {% if r.camera_states %}<h3>Stati dell'iter</h3><ul>{% for event in r.camera_states %}<li>{{ event.date }} — {{ event.title }}{% if event.source %} <a href="{{ event.source }}">Fonte RDF</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if r.camera_transmissions %}<h3>Trasmissioni riportate</h3><ul>{% for event in r.camera_transmissions %}<li>{{ event.date }} — {{ event.title }}{% if event.origin %} · {{ event.origin }}{% endif %}{% if event.source %} <a href="{{ event.source }}">Fonte RDF</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
+</details>
+{% endif %}{% endfor %}
+{% endblock %}

@@ -1,0 +1,8 @@
+PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+SELECT DISTINCT ?person ?mandate ?name ?surname ?start ?end WHERE {
+ ?person a osr:Senatore; foaf:firstName ?name; foaf:lastName ?surname; osr:mandato ?mandate.
+ ?mandate a ocd:mandatoSenato; osr:legislatura 18; osr:inizio ?start.
+ OPTIONAL {?mandate osr:fine ?end}
+} ORDER BY ?person ?mandate LIMIT 10

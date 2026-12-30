@@ -1,0 +1,5 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+SELECT ?chamber ?value (COUNT(DISTINCT ?person) AS ?n) WHERE {
+ ?mandate a ke:Mandate; ke:hasPerson ?person; ke:inChamber ?chamber; ke:activeAtSnapshot true.
+ OPTIONAL {?mandate ke:activeArea ?value}
+} GROUP BY ?chamber ?value ORDER BY ?chamber ?value

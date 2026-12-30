@@ -1,0 +1,6 @@
+PREFIX ocd: <http://dati.camera.it/ocd/> PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?person ?mandate ?group ?start ?end WHERE {
+ ?person a osr:Senatore; osr:mandato ?mandate; ocd:aderisce ?membership.
+ ?mandate a ocd:mandatoSenato; osr:legislatura 18 .
+ ?membership osr:gruppo ?group; osr:inizio ?start. OPTIONAL { ?membership osr:fine ?end }
+} ORDER BY ?person ?mandate ?group ?start ?end

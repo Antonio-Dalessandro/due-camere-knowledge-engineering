@@ -1,0 +1,22 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ke: <https://example.org/due-camere/ontology/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+ke:MandateShape a sh:NodeShape ; sh:targetClass ke:Mandate ;
+ sh:property [ sh:path ke:hasPerson ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+ sh:property [ sh:path ke:inChamber ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+ sh:property [ sh:path ke:inLegislature ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+ sh:property [ sh:path ke:startDate ; sh:datatype xsd:date ; sh:lessThanOrEquals ke:endDate ] .
+ke:MembershipShape a sh:NodeShape ; sh:targetClass ke:Membership ;
+ sh:property [ sh:path ke:forMandate ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+ sh:property [ sh:path ke:inGroup ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] .
+ke:ReadingShape a sh:NodeShape ; sh:targetClass ke:Reading ;
+ sh:property [ sh:path ke:isReadingOf ; sh:minCount 1 ; sh:nodeKind sh:IRI ] ;
+ sh:property [ sh:path ke:inChamber ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+ sh:property [ sh:path ke:officialIdentifier ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path ke:startDate ; sh:datatype xsd:date ; sh:lessThanOrEquals ke:endDate ] .
+ke:VoteShape a sh:NodeShape ; sh:targetClass ke:Vote ;
+ sh:property [ sh:path ke:yesCount ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
+ sh:property [ sh:path ke:noCount ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
+ sh:property [ sh:path ke:abstainCount ; sh:datatype xsd:integer ; sh:minInclusive 0 ] .
+ke:PersonShape a sh:NodeShape ; sh:targetClass ke:Person ;
+ sh:property [ sh:path ke:birthDate ; sh:minCount 1 ; sh:severity sh:Warning ; sh:message "Data di nascita non disponibile"@it ] .

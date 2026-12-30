@@ -1,0 +1,13 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+# Unità: persone attive per ramo. Denominatore: regioni di nascita ed elezione entrambe note.
+SELECT ?chamber (COUNT(DISTINCT ?person) AS ?total)
+       (COUNT(DISTINCT ?comparable) AS ?valid)
+       (COUNT(DISTINCT ?outside) AS ?outsideCount)
+       (COUNT(DISTINCT ?notApplicable) AS ?notApplicableCount)
+WHERE {
+ ?mandate a ke:Mandate; ke:hasPerson ?person; ke:inChamber ?chamber; ke:activeAtSnapshot true.
+ OPTIONAL { ?person ke:birthRegion ?birth. ?mandate ke:electionRegion ?election. BIND(?person AS ?comparable) }
+ OPTIONAL { ?person ke:birthRegion ?birth2. ?mandate ke:electionRegion ?election2.
+            FILTER(?birth2 != ?election2) BIND(?person AS ?outside) }
+ OPTIONAL { ?mandate ke:electionStatus "non applicabile". BIND(?person AS ?notApplicable) }
+} GROUP BY ?chamber ORDER BY ?chamber

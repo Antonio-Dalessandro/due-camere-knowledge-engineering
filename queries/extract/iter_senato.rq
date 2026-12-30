@@ -1,0 +1,10 @@
+PREFIX osr: <http://dati.senato.it/osr/>
+# Esplorazione: identificativo di procedimento e fasi secondo esempio ufficiale del Senato.
+SELECT DISTINCT ?idDdl ?fase ?ordine ?ramo ?numero ?titolo ?inizio ?stato ?dataStato WHERE {
+ ?iter a osr:IterDdl; osr:idDdl ?idDdl; osr:fase ?faseIter.
+ ?faseIter osr:ddl ?fase; osr:progrIter ?ordine.
+ ?fase a osr:Ddl; osr:legislatura 18; osr:ramo ?ramo; osr:numeroFase ?numero.
+ OPTIONAL {?fase osr:titolo ?titolo} OPTIONAL {?fase osr:dataPresentazione ?inizio}
+ OPTIONAL {?fase osr:statoDdl ?stato} OPTIONAL {?fase osr:dataStatoDdl ?dataStato}
+ FILTER(?idDdl IN (44736,44740))
+} ORDER BY ?idDdl ?ordine ?fase

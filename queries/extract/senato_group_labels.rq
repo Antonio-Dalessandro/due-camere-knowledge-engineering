@@ -1,0 +1,6 @@
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?group ?name ?start ?end WHERE {
+ ?group osr:denominazione ?d. ?d osr:titolo ?name; osr:inizio ?start.
+ OPTIONAL {?d osr:fine ?end}
+ FILTER(?group IN (__GROUPS__))
+} ORDER BY ?group ?start ?name ?end

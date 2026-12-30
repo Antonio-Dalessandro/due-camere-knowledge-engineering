@@ -1,0 +1,5 @@
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?ddl ?tipo WHERE {
+ ?ddl osr:presentatoTrasmesso ?tipo.
+ FILTER(?ddl IN (__READINGS__))
+} ORDER BY ?ddl ?tipo

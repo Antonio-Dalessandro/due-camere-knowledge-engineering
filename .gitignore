@@ -1,0 +1,12 @@
+/.venv/
+/.devtools/
+/vendor/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+/.github/modernize/
+*.pyc
+/data/raw/
+/data/processed/
+/reports/generated/
+.env

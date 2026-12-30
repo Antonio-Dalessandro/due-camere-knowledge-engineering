@@ -1,0 +1,8 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+SELECT DISTINCT ?mandate ?first ?second WHERE {
+  ?first a ke:Membership; ke:forMandate ?mandate; ke:inGroup ?g1;
+         ke:startDate ?s1; ke:endDate ?e1 .
+  ?second a ke:Membership; ke:forMandate ?mandate; ke:inGroup ?g2;
+          ke:startDate ?s2; ke:endDate ?e2 .
+  FILTER(STR(?first) < STR(?second) && ?g1 != ?g2 && ?s1 < ?e2 && ?s2 < ?e1)
+} ORDER BY ?mandate ?first ?second

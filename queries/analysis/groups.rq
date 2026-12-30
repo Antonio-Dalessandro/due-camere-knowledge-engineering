@@ -1,0 +1,6 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+# Persone attive per gruppo assegnato alla data, oppure senza assegnazione verificata.
+SELECT ?chamber ?group (COUNT(DISTINCT ?person) AS ?n) WHERE {
+ ?mandate a ke:Mandate; ke:hasPerson ?person; ke:inChamber ?chamber; ke:activeAtSnapshot true.
+ OPTIONAL { ?mandate ke:activeGroup ?group }
+} GROUP BY ?chamber ?group ORDER BY ?chamber ?group

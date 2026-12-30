@@ -1,0 +1,7 @@
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+SELECT DISTINCT ?person ?same WHERE {
+ ?person ocd:rif_mandatoCamera ?m; owl:sameAs ?same.
+ ?deputy ocd:rif_mandatoCamera ?m; ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_18>.
+ FILTER(CONTAINS(STR(?same),'wikidata.org/entity/'))
+} ORDER BY ?person ?same LIMIT 20

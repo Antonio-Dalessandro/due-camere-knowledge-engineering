@@ -1,0 +1,11 @@
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?person ?mandate ?birthCountry ?birthProvince ?birthCity ?electionRegion ?mandateType WHERE {
+ ?person a osr:Senatore; osr:mandato ?mandate.
+ ?mandate a ocd:mandatoSenato; osr:legislatura 18 .
+ OPTIONAL {?person osr:nazioneNascita ?birthCountry}
+ OPTIONAL {?person osr:provinciaNascita ?birthProvince}
+ OPTIONAL {?person osr:cittaNascita ?birthCity}
+ OPTIONAL {?mandate osr:regioneElezione ?electionRegion}
+ OPTIONAL {?mandate osr:tipoMandato ?mandateType}
+} ORDER BY ?person ?mandate ?birthCountry ?birthProvince ?birthCity ?electionRegion ?mandateType

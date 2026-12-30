@@ -1,0 +1,9 @@
+PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?ddl ?vote ?label ?date ?yes ?no ?abstain ?outcome WHERE {
+ ?vote a osr:Votazione; osr:oggetto ?object; rdfs:label ?label; osr:seduta ?sitting.
+ ?object osr:relativoA ?ddl. ?sitting osr:dataSeduta ?date.
+ OPTIONAL {?vote osr:favorevoli ?yes} OPTIONAL {?vote osr:contrari ?no}
+ OPTIONAL {?vote osr:astenuti ?abstain} OPTIONAL {?vote osr:esito ?outcome}
+ FILTER(?ddl IN (__READINGS__))
+} ORDER BY ?ddl ?date ?vote

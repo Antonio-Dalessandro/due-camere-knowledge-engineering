@@ -1,0 +1,6 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+# Distribuzione per una proprietà autorizzata, con ignoti e multivalori espliciti.
+SELECT ?chamber ?value (COUNT(DISTINCT ?person) AS ?n) WHERE {
+ ?mandate a ke:Mandate; ke:hasPerson ?person; ke:inChamber ?chamber; ke:activeAtSnapshot true.
+ OPTIONAL { ?person ?property ?value }
+} GROUP BY ?chamber ?value ORDER BY ?chamber ?value

@@ -1,0 +1,20 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+# Persone distinte: categorie note su casi validi; mancanti su popolazione totale.
+CONSTRUCT {
+ ?obs a ke:Observation; ke:indicator ?property; ke:inChamber ?chamber; ke:referenceDate ?date;
+      ke:category ?value; ke:numerator ?count; ke:denominator ?denominator; ke:total ?total; ke:missing ?missing .
+}
+WHERE {
+ { SELECT ?chamber ?value (COUNT(DISTINCT ?person) AS ?count) WHERE {
+   ?m a ke:Mandate; ke:hasPerson ?person; ke:inChamber ?chamber; ke:activeAtSnapshot true.
+   OPTIONAL { ?person ?property ?value }
+ } GROUP BY ?chamber ?value }
+ { SELECT ?chamber (COUNT(DISTINCT ?person2) AS ?total) (COUNT(DISTINCT ?unknown) AS ?missing) WHERE {
+   ?m2 a ke:Mandate; ke:hasPerson ?person2; ke:inChamber ?chamber; ke:activeAtSnapshot true.
+   OPTIONAL { ?person2 ?property ?known }
+   BIND(IF(!BOUND(?known),?person2,1/0) AS ?unknown)
+ } GROUP BY ?chamber }
+ BIND(IF(BOUND(?value), ?total - ?missing, ?total) AS ?denominator)
+ BIND(COALESCE(STR(?value),"__missing__") AS ?key)
+ BIND(IRI(CONCAT("https://example.org/due-camere/observation/", SHA256(CONCAT(STR(?chamber),STR(?date),STR(?snapshot),STR(?property),?key)))) AS ?obs)
+}

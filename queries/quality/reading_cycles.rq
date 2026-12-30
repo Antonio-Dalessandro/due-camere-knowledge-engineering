@@ -1,0 +1,4 @@
+PREFIX ke: <https://example.org/due-camere/ontology/>
+SELECT DISTINCT ?reading WHERE {
+  ?reading a ke:Reading; ke:nextReading+ ?reading .
+} ORDER BY ?reading
