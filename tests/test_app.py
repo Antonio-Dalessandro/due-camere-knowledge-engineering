@@ -61,15 +61,26 @@ def test_graphdb_rejects_older_snapshot(tmp_path, monkeypatch):
     data = tmp_path / "data/processed"
     data.mkdir(parents=True)
     (data / "real.trig").write_text("new snapshot", encoding="utf-8")
-    (reports / "graphdb-load.json").write_text(json.dumps({
-        "endpoint": "http://example.test/repositories/test",
-        "mode": "real", "status": "ok", "snapshot": "old-hash",
-    }), encoding="utf-8")
+    (reports / "graphdb-load.json").write_text(
+        json.dumps(
+            {
+                "endpoint": "http://example.test/repositories/test",
+                "mode": "real",
+                "status": "ok",
+                "snapshot": "old-hash",
+            }
+        ),
+        encoding="utf-8",
+    )
     monkeypatch.setattr(app.routes, "ROOT", tmp_path)
-    client = create_app({
-        "TESTING": True, "KE_MODE": "real", "KE_BACKEND": "graphdb",
-        "KE_GRAPHDB_ENDPOINT": "http://example.test/repositories/test",
-    }).test_client()
+    client = create_app(
+        {
+            "TESTING": True,
+            "KE_MODE": "real",
+            "KE_BACKEND": "graphdb",
+            "KE_GRAPHDB_ENDPOINT": "http://example.test/repositories/test",
+        }
+    ).test_client()
     response = client.get("/")
     assert response.status_code == 503
     assert "snapshot diverso" in response.get_data(as_text=True)
@@ -82,3 +93,26 @@ def test_group_filter(client):
     content = r.get_data(as_text=True)
     assert "<td>Camera</td>" in content and "<td>Senato</td>" not in content
     assert client.get("/rappresentanza?gruppo=https://evil.example/").status_code == 400
+
+
+def test_bill_page_shows_different_titles_on_their_readings(monkeypatch):
+    import app.routes
+    from rdflib import Literal, Namespace
+    from rdflib.namespace import DCTERMS, RDFS
+    from pipeline.core import KE
+
+    g, aggregates = save_fixture(date(2022, 1, 1))
+    ex = Namespace("https://example.org/due-camere/fixture/")
+    g.remove((ex.bill1, RDFS.label, None))
+    g.add((ex.bill1, KE.sourceProcedureId, Literal("123")))
+    g.add((ex.bill1, DCTERMS.source, ex.official_iter))
+    g.add((ex.r1, RDFS.label, Literal("Titolo prima lettura")))
+    g.add((ex.r2, RDFS.label, Literal("Titolo seconda lettura")))
+    monkeypatch.setattr(app.routes, "graph", lambda: (g, aggregates))
+    client = create_app({"TESTING": True, "KE_MODE": "fixture"}).test_client()
+    html = client.get("/provvedimenti/bill1").get_data(as_text=True)
+    assert "Procedimento 123" in html
+    assert "Titolo prima lettura" in html and "Titolo seconda lettura" in html
+    assert str(ex.official_iter) in html
+    listing = client.get("/provvedimenti").get_data(as_text=True)
+    assert "Titolo prima lettura" in listing and "Titolo seconda lettura" in listing

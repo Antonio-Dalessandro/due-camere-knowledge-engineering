@@ -48,6 +48,8 @@ La trasformazione usa gli snapshot locali e rigenera `real.trig` e gli aggregati
 
 Per ripetere la ricognizione limitata del laboratorio ELI-DL della Camera usare `python -m pipeline.eli_probe`; il risultato è in `reports/generated/eli-lab-coverage.json` e non viene importato automaticamente nel grafo. I riscontri sugli stati e le trasmissioni Camera sono in `reports/generated/camera-iterations-quality.json`. Gli iter sono ricostruiti retrospettivamente e possono includere eventi successivi alla fotografia parlamentare del 2022.
 
+La trasformazione reale completa richiede anche il riscontro degli URI degli iter e delle loro fasi: `python -m pipeline.senate_iter_sources` interroga l'endpoint del Senato e registra risposta e report. Se il riscontro attuale non coincide con lo snapshot storico, interrompe l'operazione invece di introdurre collegamenti incerti. I titoli differenti sono mostrati sulle rispettive letture.
+
 Gli snapshot reali sono destinati a uso locale: verificare le licenze delle singole distribuzioni prima di redistribuirli. L'app è un server di sviluppo locale, non un servizio pubblico.
 
 Per iniziare a interrogare i grafi caricati, vedere gli [esempi SPARQL](docs/interrogazioni.md).

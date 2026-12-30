@@ -174,6 +174,84 @@ def test_procedure_link_is_based_on_explicit_id(tmp_path):
     assert len(list(g.triples((None, OWL.sameAs, None)))) == 0
 
 
+def test_iteration_sources_titles_and_gaps_are_not_guessed(tmp_path):
+    import json
+    from rdflib.namespace import DCTERMS, RDFS
+    from pipeline.core import add_legislative_sample, uri
+
+    def row(ident, phase, order, title):
+        return {
+            key: {"value": str(value)}
+            for key, value in {
+                "idDdl": ident,
+                "fase": phase,
+                "ordine": order,
+                "ramo": "S",
+                "numero": order,
+                "titolo": title,
+            }.items()
+        }
+
+    rows = [
+        row("123", "https://example.test/phase1", 1, "Titolo uno"),
+        row("123", "https://example.test/phase3", 3, "Titolo tre"),
+    ]
+    path = tmp_path / "iter.json"
+    path.write_text(json.dumps({"results": {"bindings": rows}}), encoding="utf-8")
+    evidence = [
+        {**item, "iter": {"type": "uri", "value": "http://dati.senato.it/iterDdl/123"}}
+        for item in rows
+    ]
+    graph = Graph()
+    add_legislative_sample(graph, path, source_rows=evidence)
+    bill = uri("bill-senato-iter", "123")
+    first = uri("reading-senato", "https://example.test/phase1")
+    last = uri("reading-senato", "https://example.test/phase3")
+    assert (bill, DCTERMS.source, URIRef("http://dati.senato.it/iterDdl/123")) in graph
+    assert (first, RDFS.label, Literal("Titolo uno", lang="it")) in graph
+    assert (last, RDFS.label, Literal("Titolo tre", lang="it")) in graph
+    assert not list(graph.objects(bill, RDFS.label))
+    assert (first, KE.nextReading, last) not in graph
+    import pytest
+
+    with pytest.raises(ValueError, match="non riscontrati"):
+        add_legislative_sample(Graph(), path, source_rows=evidence[:1])
+    different_title = [dict(item) for item in evidence]
+    different_title[0]["titolo"] = {"value": "Titolo diverso"}
+    with pytest.raises(ValueError, match="non riscontrati"):
+        add_legislative_sample(Graph(), path, source_rows=different_title)
+
+
+def test_shared_reading_with_different_successors_has_no_global_edge(tmp_path):
+    import json
+    from pipeline.core import add_legislative_sample, uri
+
+    def row(ident, phase, order):
+        return {
+            key: {"value": str(value)}
+            for key, value in {
+                "idDdl": ident,
+                "fase": phase,
+                "ordine": order,
+                "ramo": "S",
+                "numero": order,
+            }.items()
+        }
+
+    rows = [
+        row("1", "https://example.test/shared", 1),
+        row("1", "https://example.test/a", 2),
+        row("2", "https://example.test/shared", 1),
+        row("2", "https://example.test/b", 2),
+    ]
+    path = tmp_path / "iter.json"
+    path.write_text(json.dumps({"results": {"bindings": rows}}), encoding="utf-8")
+    graph = Graph()
+    add_legislative_sample(graph, path)
+    shared = uri("reading-senato", "https://example.test/shared")
+    assert not list(graph.objects(shared, KE.nextReading))
+
+
 def test_active_group_overlap_conflict():
     from pipeline.core import classify_memberships
 

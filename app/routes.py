@@ -62,6 +62,18 @@ def label(g, term):
     return str(term).rsplit("/", 1)[-1] if isinstance(term, URIRef) else str(term)
 
 
+def bill_display(g, bill):
+    titles = sorted({str(value) for value in g.objects(bill, RDFS.label)})
+    if len(titles) == 1:
+        return titles[0]
+    identifier = g.value(bill, KE.sourceProcedureId)
+    return (
+        f"Procedimento {identifier}"
+        if identifier is not None
+        else "Provvedimento senza titolo univoco"
+    )
+
+
 def population(g):
     return [
         {"chamber": label(g, r.chamber), "n": int(r.total)}
@@ -272,7 +284,19 @@ def bills():
         g, _ = graph()
         data = []
         for bill in sorted(set(g.subjects(RDF.type, KE.Bill))):
-            data.append({"id": str(bill).rsplit("/", 1)[-1], "title": label(g, bill)})
+            data.append(
+                {
+                    "id": str(bill).rsplit("/", 1)[-1],
+                    "title": bill_display(g, bill),
+                    "titles": sorted(
+                        {
+                            str(t)
+                            for reading in g.objects(bill, KE.hasReading)
+                            for t in g.objects(reading, RDFS.label)
+                        }
+                    ),
+                }
+            )
         return render_template("bills.html", **context(g), bills=data)
     except (OSError, ValueError) as exc:
         return err(exc)
@@ -350,6 +374,9 @@ def bill(identifier):
                 {
                     "chamber": label(g, r.chamber),
                     "id": str(r.id),
+                    "titles": sorted(
+                        {str(value) for value in g.objects(r.reading, RDFS.label)}
+                    ),
                     "start": str(r.start or "non disponibile"),
                     "start_type": str(
                         g.value(r.reading, KE.startType) or "tipo non disponibile"
@@ -382,7 +409,14 @@ def bill(identifier):
                     "votes": votes,
                 }
             )
-        return render_template("bill.html", **context(g), title=label(g, b), rows=rows)
+        sources = sorted({str(source) for source in g.objects(b, DCTERMS.source)})
+        return render_template(
+            "bill.html",
+            **context(g),
+            title=bill_display(g, b),
+            sources=sources,
+            rows=rows,
+        )
     except (OSError, ValueError) as exc:
         return err(exc)
 

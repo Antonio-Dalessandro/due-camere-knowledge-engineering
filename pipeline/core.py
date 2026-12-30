@@ -316,8 +316,9 @@ def build_real_sample(at, full=False):
     return g, agg
 
 
-def add_legislative_sample(g, path=None):
+def add_legislative_sample(g, path=None, source_rows=None):
     """Campione esplorativo: la relazione iter/fase è dichiarata dal Senato."""
+    default_input = path is None
     if path is None:
         path = ROOT / "data/raw/senato-iter-reviewed.json"
         report_path = ROOT / "reports/generated/senato-iter-reviewed-report.json"
@@ -334,7 +335,41 @@ def add_legislative_sample(g, path=None):
     if not path.exists():
         return
     data = json.loads(path.read_text(encoding="utf-8"))["results"]["bindings"]
+    if default_input:
+        source_path = ROOT / "data/raw/senato-iter-sources.json"
+        source_report = ROOT / "reports/generated/senato-iter-sources-report.json"
+        if not source_path.exists() or not source_report.exists():
+            raise FileNotFoundError("Riscontro URI degli iter assente: eseguire python -m pipeline.senate_iter_sources")
+        source_meta = json.loads(source_report.read_text(encoding="utf-8"))
+        if (source_meta.get("status") != "ok"
+                or source_meta.get("sha256") != sha256(source_path.read_bytes()).hexdigest()
+                or source_meta.get("original_sha256") != sha256(path.read_bytes()).hexdigest()):
+            raise ValueError("Riscontro degli iter non coerente con gli snapshot")
+        source_rows = json.loads(source_path.read_text(encoding="utf-8"))["results"]["bindings"]
+    if source_rows is not None:
+        from collections import defaultdict
+
+        def phase_key(row):
+            return tuple(row.get(field, {}).get("value", "") for field in ("idDdl", "fase", "ordine", "ramo", "numero"))
+
+        sources = defaultdict(set)
+        source_titles = defaultdict(set)
+        source_keys = set()
+        for row in source_rows:
+            iteration = row.get("iter", {})
+            source_uri = iteration.get("value", "")
+            if iteration.get("type") == "uri" and source_uri.startswith(("http://dati.senato.it/iterDdl/", "https://dati.senato.it/iterDdl/")):
+                sources[row.get("idDdl", {}).get("value", "")].add(source_uri)
+                source_keys.add(phase_key(row))
+                source_titles[phase_key(row)].add(row.get("titolo", {}).get("value"))
+        if (source_keys != {phase_key(row) for row in data}
+                or any(len(sources[row["idDdl"]["value"]]) != 1
+                       or row.get("titolo", {}).get("value") not in source_titles[phase_key(row)] for row in data)):
+            raise ValueError("Fasi o URI degli iter non riscontrati univocamente")
+    else:
+        sources = {}
     grouped = {}
+    bill_titles = {}
     for row in data:
         ident = row["idDdl"]["value"]
         source = row["fase"]["value"]
@@ -345,6 +380,8 @@ def add_legislative_sample(g, path=None):
         reading = uri("reading-senato", source)
         g.add((bill, RDF.type, KE.Bill))
         g.add((bill, KE.sourceProcedureId, Literal(ident)))
+        if ident in sources:
+            g.add((bill, DCTERMS.source, URIRef(next(iter(sources[ident])))))
         g.add((reading, RDF.type, KE.Reading))
         g.add((reading, KE.isReadingOf, bill))
         g.add((bill, KE.hasReading, reading))
@@ -358,7 +395,9 @@ def add_legislative_sample(g, path=None):
             )
         )
         if row.get("titolo"):
-            g.add((bill, RDFS.label, Literal(row["titolo"]["value"], lang="it")))
+            title = row["titolo"]["value"]
+            g.add((reading, RDFS.label, Literal(title, lang="it")))
+            bill_titles.setdefault(bill, set()).add(title)
         begin = parse_date(row.get("inizio", {}).get("value"))
         if begin:
             g.add((reading, KE.startDate, Literal(begin, datatype=XSD.date)))
@@ -368,13 +407,23 @@ def add_legislative_sample(g, path=None):
         if state_date:
             g.add((reading, KE.statusDate, Literal(state_date, datatype=XSD.date)))
         grouped.setdefault(ident, set()).add((int(row["ordine"]["value"]), reading))
-    for ident, readings in grouped.items():
+    for bill, titles in bill_titles.items():
+        if len(titles) == 1:
+            g.add((bill, RDFS.label, Literal(next(iter(titles)), lang="it")))
+    # Una lettura può essere condivisa da più iter: un arco globale è sicuro
+    # solo se ogni iter che la contiene ne dichiara lo stesso successore adiacente.
+    successors = {}
+    for readings in grouped.values():
         ordered = sorted(readings)
-        # Sequenza solo se ogni numero progressivo identifica esattamente una fase.
-        if len({n for n, _ in ordered}) != len(ordered):
-            continue
-        for (_, a), (_, b) in zip(ordered, ordered[1:]):
-            g.add((a, KE.nextReading, b))
+        unique = len({n for n, _ in ordered}) == len(ordered) and len({r for _, r in ordered}) == len(ordered)
+        for index, (order, reading) in enumerate(ordered):
+            successor = None
+            if unique and index + 1 < len(ordered) and ordered[index + 1][0] == order + 1:
+                successor = ordered[index + 1][1]
+            successors.setdefault(reading, []).append(successor)
+    for reading, values in successors.items():
+        if None not in values and len(set(values)) == 1:
+            g.add((reading, KE.nextReading, values[0]))
 
 
 def add_memberships(g, at):
