@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, render_template, request, Response, abort
+from flask import Blueprint, current_app, render_template, request, abort
 from rdflib import Graph, RDF, URIRef, Literal
 from rdflib.namespace import RDFS, DCTERMS
 from pipeline.core import KE, ID, ROOT, read_graph, select
@@ -19,6 +19,8 @@ DIMENSIONS = {
 
 
 def graph():
+    if current_app.config["KE_MODE"] != "real":
+        raise ValueError("È disponibile soltanto la modalità real")
     if current_app.config["KE_BACKEND"] == "local":
         return read_graph(current_app.config["KE_MODE"])
     if current_app.config["KE_BACKEND"] != "graphdb":
@@ -86,10 +88,9 @@ def context(g):
     date = next(a.objects(None, KE.referenceDate), None)
     sample = g.value(ID.snapshot, KE.sampleMode)
     return {
-        "mode": current_app.config["KE_MODE"],
         "population": population(g),
         "reference_date": str(date or "non disponibile"),
-        "sample": str(sample or "fixture"),
+        "sample": str(sample or "unknown"),
     }
 
 
@@ -97,7 +98,6 @@ def err(exc):
     return render_template(
         "error.html",
         message=str(exc),
-        mode=current_app.config["KE_MODE"],
         sample="unknown",
     ), 503
 
@@ -451,17 +451,3 @@ def methodology():
         return err(exc)
 
 
-@bp.route("/export/<kind>")
-def export(kind):
-    if kind not in ("integrated", "aggregates"):
-        abort(404)
-    if current_app.config["KE_MODE"] != "fixture":
-        abort(403, description="Distribuzione degli snapshot reali non verificata")
-    try:
-        g, a = graph()
-        out = g if kind == "integrated" else a
-        return Response(
-            out.serialize(format="turtle"), content_type="text/turtle; charset=utf-8"
-        )
-    except (OSError, ValueError) as exc:
-        return err(exc)

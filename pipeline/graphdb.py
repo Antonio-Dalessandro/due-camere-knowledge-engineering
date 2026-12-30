@@ -14,7 +14,7 @@ SNAPSHOTS = "https://example.org/due-camere/snapshots/"
 
 
 def load_snapshot(endpoint, mode="real"):
-    if mode not in ("real", "fixture"):
+    if mode != "real":
         raise ValueError("Modalità non valida")
     parsed = urlparse(endpoint)
     if (

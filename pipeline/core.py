@@ -1,4 +1,4 @@
-"""Modello temporale, snapshot e aggregazione. I dati fixture non sono dati parlamentari."""
+"""Modello temporale, snapshot e aggregazione dei dati parlamentari."""
 
 from datetime import date
 from hashlib import sha256
@@ -175,22 +175,8 @@ def dataset_from_graph(g, aggregates):
     return ds
 
 
-def save_fixture(at):
-    g = Graph().parse(ROOT / "tests/fixtures/parliament.ttl", format="turtle")
-    snapshot(g, at)
-    classify_memberships(g, at)
-    ok, _, _ = validation(g, ROOT / "reports/generated")
-    if not ok:
-        raise ValueError("Validazione SHACL bloccante non superata")
-    agg = aggregate(g, at, "fixture")
-    dest = ROOT / "data/processed"
-    dest.mkdir(parents=True, exist_ok=True)
-    dataset_from_graph(g, agg).serialize(dest / "fixture.trig", format="trig")
-    return g, agg
-
-
-def read_graph(mode="fixture"):
-    if mode not in ("fixture", "real"):
+def read_graph(mode="real"):
+    if mode != "real":
         raise ValueError("Modalità non valida")
     path = ROOT / "data/processed" / f"{mode}.trig"
     if not path.exists():

@@ -12,7 +12,7 @@ from rdflib.namespace import DCTERMS, RDFS
 
 from .core import KE, ROOT, uri
 
-# Denominazioni univoche delle regioni; fonte: ripartizioni ISTAT, vedi docs/fonti.md.
+# Denominazioni univoche delle regioni; fonte: ripartizioni ISTAT, vedi README.
 REGIONS = {
     "Piemonte": "Nord",
     "Valle d'Aosta": "Nord",

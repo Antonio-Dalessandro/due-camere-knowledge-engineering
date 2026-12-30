@@ -9,7 +9,6 @@ from .core import (
     aggregate,
     build_real_sample,
     read_graph,
-    save_fixture,
     select,
     validation,
     ROOT,
@@ -51,7 +50,7 @@ def parser():
             "all",
         ],
     )
-    p.add_argument("--mode", choices=["fixture", "real"], default="real")
+    p.add_argument("--mode", choices=["real"], default="real")
     p.add_argument("--date", default=os.getenv("KE_DATE", "2022-01-01"))
     p.add_argument("--source", choices=["camera", "senato", "all"], default="all")
     p.add_argument("--full", dest="full", action="store_true", default=True,
@@ -135,11 +134,7 @@ def main():
         return max(results)
 
     if args.command in ("transform", "all"):
-        graph, result = (
-            save_fixture(at)
-            if args.mode == "fixture"
-            else build_real_sample(at, full=args.full)
-        )
+        graph, result = build_real_sample(at, full=args.full)
         print(
             args.mode,
             len(graph),
